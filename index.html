@@ -669,7 +669,9 @@
     const formSuccess = document.getElementById('form-success');
     const successMessage = document.getElementById('success-message');
 
-    form.addEventListener('submit', function (e) {
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxgve_MTmHjyfdWDBRtkCkW2PJl09AiVR-UNWsWCu9ke5ZPSiDSLGVl2j3DfGcF9SGBqQ/exec';
+
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
       const fullName = document.getElementById('fullName').value.trim();
@@ -678,7 +680,6 @@
       const track = document.getElementById('track').value;
       const background = document.getElementById('background').value.trim() || 'Not specified';
 
-      // Basic email regex check
       const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
       if (!fullName || !emailValid || !phone) {
@@ -688,34 +689,73 @@
 
       formError.classList.add('hidden');
 
-      const recipient = 'hellocgverse@gmail.com';
-      const subject = encodeURIComponent('CGVerse Academy Consultation - ' + fullName);
-      const body = encodeURIComponent(
-        'New Consultation Inquiry\n' +
-        '========================\n' +
-        'Full Name: ' + fullName + '\n' +
-        'Email: ' + email + '\n' +
-        'Phone / WhatsApp: ' + phone + '\n' +
-        'Preferred Track: ' + track + '\n' +
-        'Experience / Background: ' + background
-      );
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fullName, email, phone, track, background })
+        });
 
-      const gmailUrl =
-        'https://mail.google.com/mail/?view=cm&fs=1&to=' +
-        encodeURIComponent(recipient) +
-        '&su=' + subject +
-        '&body=' + body;
+        successMessage.innerHTML = `
+          Thank you, <strong class="text-white">${escapeHTML(fullName)}</strong>! We have registered your interest for the <strong class="text-cyan-400">${escapeHTML(track)}</strong>. One of our industry mentors will reach out to <strong class="text-white">${escapeHTML(phone)}</strong> shortly for your free 1-on-1 consultation.
+        `;
 
-      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
-
-      // Personalize confirmation feedback
-      successMessage.innerHTML = `
-        Thank you, <strong class="text-white">${escapeHTML(fullName)}</strong>! We have registered your interest for the <strong class="text-cyan-400">${escapeHTML(track)}</strong>. A Gmail compose window addressed to <strong class="text-white">hellocgverse@gmail.com</strong> has been opened—please hit <strong>Send</strong> there, and one of our mentors will reach out to <strong class="text-white">${escapeHTML(phone)}</strong> shortly.
-      `;
-
-      form.classList.add('hidden');
-      formSuccess.classList.remove('hidden');
+        form.classList.add('hidden');
+        formSuccess.classList.remove('hidden');
+      } catch (err) {
+        formError.textContent = 'Could not send your request right now. Please email hellocgverse@gmail.com directly.';
+        formError.classList.remove('hidden');
+      }
     });
+
+    // form.addEventListener('submit', function (e) {
+    //   e.preventDefault();
+
+    //   const fullName = document.getElementById('fullName').value.trim();
+    //   const email = document.getElementById('email').value.trim();
+    //   const phone = document.getElementById('phone').value.trim();
+    //   const track = document.getElementById('track').value;
+    //   const background = document.getElementById('background').value.trim() || 'Not specified';
+
+    //   // Basic email regex check
+    //   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    //   if (!fullName || !emailValid || !phone) {
+    //     formError.classList.remove('hidden');
+    //     return;
+    //   }
+
+    //   formError.classList.add('hidden');
+
+    //   const recipient = 'hellocgverse@gmail.com';
+    //   const subject = encodeURIComponent('CGVerse Academy Consultation - ' + fullName);
+    //   const body = encodeURIComponent(
+    //     'New Consultation Inquiry\n' +
+    //     '========================\n' +
+    //     'Full Name: ' + fullName + '\n' +
+    //     'Email: ' + email + '\n' +
+    //     'Phone / WhatsApp: ' + phone + '\n' +
+    //     'Preferred Track: ' + track + '\n' +
+    //     'Experience / Background: ' + background
+    // //   );
+
+    //   const gmailUrl =
+    //     'https://mail.google.com/mail/?view=cm&fs=1&to=' +
+    //     encodeURIComponent(recipient) +
+    //     '&su=' + subject +
+    //     '&body=' + body;
+
+    //   window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+
+    //   // Personalize confirmation feedback
+    //   successMessage.innerHTML = `
+    //     Thank you, <strong class="text-white">${escapeHTML(fullName)}</strong>! We have registered your interest for the <strong class="text-cyan-400">${escapeHTML(track)}</strong>. A Gmail compose window addressed to <strong class="text-white">hellocgverse@gmail.com</strong> has been opened—please hit <strong>Send</strong> there, and one of our mentors will reach out to <strong class="text-white">${escapeHTML(phone)}</strong> shortly.
+    //   `;
+
+    //   form.classList.add('hidden');
+    //   formSuccess.classList.remove('hidden');
+    // });
 
     // form.addEventListener('submit', function (e) {
     //   e.preventDefault();
